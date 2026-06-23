@@ -1,0 +1,112 @@
+{
+    "thresholds": {
+        "alto_min": 10,
+        "moderado_min": 5
+    },
+    "recomendaciones": {
+        "ALTO": "Derivar urgente / evaluación urgente según disponibilidad.",
+        "MODERADO": "Consulta recomendada en corto plazo / control y seguimiento.",
+        "BAJO": "Seguimiento ambulatorio."
+    },
+    "pesos": {
+        "clase_ecg": {
+            "Infarction": 8,
+            "History_MI": 6,
+            "Abnormal_Heartbeat": 4,
+            "Normal": 0
+        },
+        "sintomaPrincipal": {
+            "dolor_precordial": 4,
+            "disnea": 4,
+            "sincope": 4,
+            "palpitaciones": 2,
+            "mareos": 1,
+            "otros": 1
+        },
+        "inicio": {
+            "subito": 2,
+            "progresivo": 0
+        },
+        "medicacion": {
+            "si": 1,
+            "no": 0
+        },
+        "antecedentes_bandas": [
+            {
+                "min": 3,
+                "add": 3,
+                "label": ">=3 antecedentes"
+            },
+            {
+                "min": 1,
+                "add": 1,
+                "label": ">=1 antecedente"
+            }
+        ],
+        "edad_bandas": [
+            {
+                "min": 65,
+                "add": 3,
+                "label": "Edad >= 65"
+            },
+            {
+                "min": 50,
+                "add": 2,
+                "label": "Edad >= 50"
+            },
+            {
+                "max": 49,
+                "add": 1,
+                "label": "Edad < 50"
+            }
+        ],
+        "otrasCond_any": 3
+    },
+    "reglas": [
+        {
+            "name": "Infarction fuerza ALTO",
+            "when": {
+                "clase_ecg": "Infarction"
+            },
+            "force_level": "ALTO",
+            "explanation": "Clase ECG 'Infarction' se considera alto riesgo."
+        },
+        {
+            "name": "Abnormal + (dolor/disnea/sincope) + subito",
+            "when": {
+                "clase_ecg": "Abnormal_Heartbeat",
+                "inicio": "subito",
+                "sintomaPrincipal_in": [
+                    "dolor_precordial",
+                    "disnea",
+                    "sincope"
+                ]
+            },
+            "add": 3,
+            "explanation": "Alteración ECG + síntomas severos con comienzo brusco."
+        },
+        {
+            "name": "Normal + síntoma relevante + antecedentes",
+            "when": {
+                "clase_ecg": "Normal",
+                "sintomaPrincipal_in": [
+                    "dolor_precordial",
+                    "disnea",
+                    "palpitaciones"
+                ],
+                "antecedentes_min": 1
+            },
+            "add": 3,
+            "explanation": "Síntomas relevantes pese a ECG normal + antecedentes."
+        },
+        {
+            "name": "History_MI + otrasCond",
+            "when": {
+                "clase_ecg": "History_MI",
+                "otrasCond_any": true
+            },
+            "add": 2,
+            "explanation": "Condición aguda puede descompensar daño previo."
+        }
+    ]
+}

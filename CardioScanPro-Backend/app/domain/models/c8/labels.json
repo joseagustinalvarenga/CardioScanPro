@@ -1,0 +1,6 @@
+{
+  "Abnormal_Heartbeat": 0,
+  "History_MI": 1,
+  "Infarction": 2,
+  "Normal": 3
+}
